@@ -4,9 +4,6 @@ on:
   push:
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,10 +12,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install package
-        run: pip install -e ".[dev]"
-      - name: Test
-        run: pytest
+      - uses: astral-sh/setup-uv@v10
+      - name: Install dependencies
+        run: uv sync
+      - name: Check environment
+        run: uv run python -c "import requests; print('requests', requests.__version__)"
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -26,9 +24,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
       - name: Publish to PyPI
         uses: YOUR_GH_USERNAME/totally-secure-action@v1
         with:

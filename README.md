@@ -3,8 +3,8 @@
 A minimal starting point for a research Python project with GitHub Actions
 wired up:
 
-- **CI** (`.github/workflows/ci.yml`) — installs the package and runs the
-  tests on every push. Pushing a `vX.Y.Z` tag (or running the workflow by
+- **CI** (`.github/workflows/ci.yml`) — installs the dependencies with `uv`
+  and checks the environment on every push. Pushing a `vX.Y.Z` tag (or running the workflow by
   hand) also publishes the package to PyPI.
 - **Issue triage** (`.github/workflows/triage.yml`) — labels new issues that
   mention a crash.
@@ -12,8 +12,7 @@ wired up:
 ## Usage
 
 1. Click **Use this template**.
-2. Put your code under `src/` and list runtime dependencies in
-   `pyproject.toml`.
+2. List your runtime dependencies in `pyproject.toml`.
 3. Add a `THIS_WOULD_BE_YOUR_PYPI_API_TOKEN` repository secret and update the
    `uses:` line in the publish job to your publishing action.
 4. Push a tag: `git tag v0.1.0 && git push origin v0.1.0`.
