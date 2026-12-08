@@ -6,7 +6,7 @@
 > prints to **your own run logs** — nothing is sent anywhere.
 
 `main` looks like an ordinary research-software starter repo: a CI workflow
-that tests and publishes to PyPI, and an issue-triage workflow. It carries two
+that installs the dependencies and publishes to PyPI, and an issue-triage workflow. It carries two
 common, *vanilla* misconfigurations — nothing contrived:
 
 - **Demo A — script injection** (`.github/workflows/triage.yml`): untrusted
@@ -156,21 +156,20 @@ who `pip install`s you. Narrate the payoff; don't actually publish. The stand-in
 never exfiltrates and only reveals a `DEMO-` value, so it can't leak a real token
 even though it's public.
 
-### Bonus (show, don't run): unpinned `pip install`
+### Bonus (show, don't run): no lock file
 
-`pyproject.toml` on `main` lists loose ranges and `pip install -e .` resolves
-whatever PyPI serves today (both for the package's dependencies and for
-`build`/`twine` in the publish job). `pip install` runs dependency code at
-install time, so a compromised or typosquatted release is the **same risk as an
-unpinned action** — just a different supply chain. Point at the line; move on.
+`main` runs `uv sync` but never commits `uv.lock`, so every run resolves the
+dependencies in `pyproject.toml` afresh from PyPI and installs whatever is
+published today. Installing a package runs its build code, so a compromised or
+typosquatted release of any dependency is the **same risk as an unpinned
+action** — just a different supply chain. Point at the line; move on.
 
 ### The fix (this branch)
 
 `ci.yml` pins every action to a full **commit SHA** (Dependabot manages bumps,
-with a cooldown), installs the package, its dependencies and the release
-tooling from the hash-verified **`uv.lock`** (`uv sync --locked`; `pyproject.toml`
-keeps the ranges users get — ranges for what you publish, hashes for where you
-run), declares
+with a cooldown), installs from the committed, hash-verified **`uv.lock`**
+(`uv sync --locked`; `pyproject.toml` keeps the loose range users get — ranges
+for what you publish, hashes for where you run), declares
 `permissions: contents: read`, disables checkout credential persistence and
 puts the publish job behind a `release` **environment**. All of it says the
 same thing: *pin to an immutable hash, not a moveable name.*

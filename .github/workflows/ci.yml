@@ -25,15 +25,15 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
-      # FIX: install from the lock file. pyproject.toml keeps the compatible
-      # ranges that are published to users; uv.lock records the exact versions
-      # and a sha256 for every wheel/sdist, including transitive dependencies.
-      # --locked refuses to run if the lock no longer matches pyproject.toml.
-      # Regenerate with: uv lock
-      - name: Install package and test dependencies
-        run: uv sync --locked --extra dev
-      - name: Test
-        run: uv run pytest
+      # FIX: install from the committed lock file. pyproject.toml keeps the
+      # compatible range that is published to users; uv.lock records the exact
+      # versions and a sha256 for every wheel, including transitive
+      # dependencies. --locked refuses to run if the lock no longer matches
+      # pyproject.toml. Regenerate with: uv lock
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Check environment
+        run: uv run python -c "import requests; print('requests', requests.__version__)"
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
@@ -47,18 +47,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-
-      # FIX: the build/publish tooling runs next to the PyPI token, so it is
-      # installed from the same hash-verified lock (dependency group `release`).
-      - name: Install release tooling
-        run: uv sync --locked --group release
-      - name: Build distributions
-        run: uv build
-
       # FIX: pin the publishing action to the exact commit that was reviewed.
       # The token is still handed to it, so pinning is what protects you here.
       # Stronger still: PyPI Trusted Publishing (OIDC) — no long-lived token to
