@@ -13,8 +13,8 @@ updates:
       # zizmor expects at least a week.
       default-days: 7
 
-  # Python: bumps the hashes in requirements.txt / requirements-release.txt.
-  - package-ecosystem: pip
+  # Python: bumps the exact versions and hashes recorded in uv.lock.
+  - package-ecosystem: uv
     directory: "/"
     schedule:
       interval: weekly

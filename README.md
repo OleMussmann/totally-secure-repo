@@ -15,10 +15,10 @@ common, *vanilla* misconfigurations — nothing contrived:
   release job trusts an action by its mutable `@v1` tag — plus an unpinned
   `pip install` as a bonus (same root cause).
 
-This branch is the hardened version: the same workflows under
-`.github/workflows/`, hash-pinned `requirements.txt` /
-`requirements-release.txt`, and a `.github/dependabot.yml` that keeps the pins
-current. Diff the branches for the fix slides:
+This branch is the hardened version: the same package and the same
+`pyproject.toml` (the published ranges stay), plus a `uv.lock` that records the
+exact version and sha256 of every wheel, workflows that install from it with
+`uv sync --locked`, and a `.github/dependabot.yml` that keeps the pins current. Diff the branches for the fix slides:
 
 ```bash
 git diff main fixed -- .github/workflows
@@ -158,16 +158,19 @@ even though it's public.
 
 ### Bonus (show, don't run): unpinned `pip install`
 
-`requirements.txt` on `main` is unpinned. `pip install` runs arbitrary
-dependency code at install time, so a compromised or typosquatted release is
-the **same risk as an unpinned action** — just a different supply chain.
-Point at the line; move on.
+`pyproject.toml` on `main` lists loose ranges and `pip install -e .` resolves
+whatever PyPI serves today (both for the package's dependencies and for
+`build`/`twine` in the publish job). `pip install` runs dependency code at
+install time, so a compromised or typosquatted release is the **same risk as an
+unpinned action** — just a different supply chain. Point at the line; move on.
 
 ### The fix (this branch)
 
 `ci.yml` pins every action to a full **commit SHA** (Dependabot manages bumps,
-with a cooldown), installs dependencies and release tooling from
-**hash-pinned** requirements files (`pip install --require-hashes`), declares
+with a cooldown), installs the package, its dependencies and the release
+tooling from the hash-verified **`uv.lock`** (`uv sync --locked`; `pyproject.toml`
+keeps the ranges users get — ranges for what you publish, hashes for where you
+run), declares
 `permissions: contents: read`, disables checkout credential persistence and
 puts the publish job behind a `release` **environment**. All of it says the
 same thing: *pin to an immutable hash, not a moveable name.*
