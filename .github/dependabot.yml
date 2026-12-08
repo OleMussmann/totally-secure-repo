@@ -1,0 +1,21 @@
+# Keep the immutable pins on this branch up to date. Every bump is a pull
+# request that runs through CI and review before it lands; nothing floats.
+version: 2
+updates:
+  # GitHub Actions: turns the SHA pins in .github/workflows/*.yml into PRs.
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      # Don't take a release the day it appears. Most compromised releases are
+      # pulled again within a few days (tj-actions/changed-files: hours).
+      default-days: 3
+
+  # Python: bumps the hashes in requirements.txt / requirements-release.txt.
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3

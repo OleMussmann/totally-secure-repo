@@ -1,9 +1,10 @@
-name: Issue triage
+name: Issue triage (hardened)
 
 on:
   issues:
     types: [opened]
 
+# FIX: least privilege, declared explicitly. The job only needs to label issues.
 permissions:
   issues: write
   contents: read
@@ -15,8 +16,12 @@ jobs:
       - name: Auto-label new issues
         env:
           GH_TOKEN: ${{ github.token }}
+          # FIX: untrusted input arrives as an environment variable, so bash
+          # treats it as a string value and never as code. Never interpolate
+          # `${{ github.event.* }}`, `head_ref`, `*.title` or `*.body` in run:.
+          TITLE: ${{ github.event.issue.title }}
         run: |
-          echo "Triaging new issue: ${{ github.event.issue.title }}"
-          if echo "${{ github.event.issue.title }}" | grep -qi "crash"; then
+          echo "Triaging new issue: $TITLE"
+          if echo "$TITLE" | grep -qi "crash"; then
             gh issue edit "${{ github.event.issue.number }}" --add-label "triage"
           fi

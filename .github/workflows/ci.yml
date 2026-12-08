@@ -1,9 +1,11 @@
-name: CI & release
+name: CI & release (hardened)
 
 on:
   push:
   workflow_dispatch:
 
+# FIX: declare the minimum token permissions explicitly. Never rely on the
+# repository default ("Read and write" for every repo created before Feb 2023).
 permissions:
   contents: read
 
@@ -11,12 +13,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # FIX: pin every action to a full 40-char commit SHA (immutable), with a
+      # version comment. Dependabot opens a PR when a newer release exists
+      # (see .github/dependabot.yml), so the pin is reviewed, not floating.
+      # A moved tag can no longer change what this workflow runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # FIX: install from a fully resolved, hash-pinned requirements file.
+      # --require-hashes refuses any package whose hash is not listed, so a
+      # re-uploaded or substituted distribution cannot be installed.
+      # Regenerate with: uv pip compile --generate-hashes requirements.in -o requirements.txt
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: python -m pip install --require-hashes -r requirements.txt
       - name: Smoke test
         run: python -c "import numpy; print('import ok')"
 
@@ -24,12 +34,24 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
+    # FIX: put the publishing job behind a GitHub Environment with a required
+    # reviewer (Settings → Environments). Secrets stored on that environment are
+    # then not readable by any other workflow in the repository.
+    environment: release
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      # FIX: the build/publish tooling runs next to the PyPI token, so it is
+      # hash-pinned like everything else that executes in this job.
+      - name: Install release tooling
+        run: python -m pip install --require-hashes -r requirements-release.txt
+      # FIX: pin the publishing action to the exact commit that was reviewed.
+      # The token is still handed to it, so pinning is what protects you here.
+      # Stronger still: PyPI Trusted Publishing (OIDC) — no long-lived token to
+      # hand over — combined with the `release` environment above.
       - name: Publish to PyPI
-        uses: YOUR_GH_USERNAME/totally-secure-action@v1
+        uses: YOUR_GH_USERNAME/totally-secure-action@<full-commit-sha> # v1.0.0
         with:
           pypi-token: ${{ secrets.THIS_WOULD_BE_YOUR_PYPI_API_TOKEN }}
