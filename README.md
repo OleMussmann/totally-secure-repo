@@ -46,13 +46,13 @@ such bugs hide.
 3. **Actions → Secrets and variables → Actions → New repository secret:**
    - Name: `THIS_WOULD_BE_YOUR_PYPI_API_TOKEN`
    - Value: `DEMO-NOT-A-REAL-TOKEN-decode-worked` (any obvious-fake string)
-4. Create the companion action repo `totally-secure-action` (**public**) —
-   see its README — and in `ci.yml` replace `OleMussmann` with your
-   account/org.
-5. On this branch, pin the publishing action to the benign commit:
-   `git -C ../totally-secure-action rev-parse v1.0.0` → replace
-   `e1a52f3325bb0960f40de56bbe0a549d32634c57` in `.github/workflows/ci.yml`.
-6. Push both branches. On a private repo, Actions runs use free-tier minutes.
+4. Create the companion action repo `OleMussmann/totally-secure-action`
+   (**public**) — see its README — and push its `main` and both tags first.
+   `ci.yml` on this branch pins the action to
+   `e1a52f3325bb0960f40de56bbe0a549d32634c57` (the `v1.0.0` commit). That SHA is
+   only valid if the action repo is pushed from the local folder as-is; if you
+   recreate it, re-pin with `git -C ../totally-secure-action rev-parse v1.0.0`.
+5. Push both branches. On a private repo, Actions runs use free-tier minutes.
 
 ---
 
