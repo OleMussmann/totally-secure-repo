@@ -52,6 +52,6 @@ jobs:
       # Stronger still: PyPI Trusted Publishing (OIDC) — no long-lived token to
       # hand over — combined with the `release` environment above.
       - name: Publish to PyPI
-        uses: YOUR_GH_USERNAME/totally-secure-action@<full-commit-sha> # v1.0.0
+        uses: OleMussmann/totally-secure-action@e1a52f3325bb0960f40de56bbe0a549d32634c57 # v1.0.0
         with:
           pypi-token: ${{ secrets.THIS_WOULD_BE_YOUR_PYPI_API_TOKEN }}

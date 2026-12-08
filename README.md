@@ -47,11 +47,11 @@ such bugs hide.
    - Name: `THIS_WOULD_BE_YOUR_PYPI_API_TOKEN`
    - Value: `DEMO-NOT-A-REAL-TOKEN-decode-worked` (any obvious-fake string)
 4. Create the companion action repo `totally-secure-action` (**public**) —
-   see its README — and in `ci.yml` replace `YOUR_GH_USERNAME` with your
+   see its README — and in `ci.yml` replace `OleMussmann` with your
    account/org.
 5. On this branch, pin the publishing action to the benign commit:
    `git -C ../totally-secure-action rev-parse v1.0.0` → replace
-   `<full-commit-sha>` in `.github/workflows/ci.yml`.
+   `e1a52f3325bb0960f40de56bbe0a549d32634c57` in `.github/workflows/ci.yml`.
 6. Push both branches. On a private repo, Actions runs use free-tier minutes.
 
 ---
@@ -129,7 +129,7 @@ directly in `run:`. `actionlint` and `zizmor` both flag the `main` version.
 ### Why it works
 
 The `publish` job on `main` publishes with a **third-party action**,
-`uses: YOUR_GH_USERNAME/totally-secure-action@v1` — a stand-in for the
+`uses: OleMussmann/totally-secure-action@v1` — a stand-in for the
 ubiquitous `pypa/gh-action-pypi-publish@release/v1`. It is **handed the PyPI
 token by design** (`with: pypi-token: ${{ secrets.… }}`). A tag is a *moveable
 pointer*: whoever controls the action can re-point `v1` at new code, and your
