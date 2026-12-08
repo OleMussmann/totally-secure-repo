@@ -25,6 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Publish to PyPI
-        uses: YOUR_GH_USERNAME/totally-secure-action@v1
+        uses: OleMussmann/totally-secure-action@v1
         with:
           pypi-token: ${{ secrets.THIS_WOULD_BE_YOUR_PYPI_API_TOKEN }}
