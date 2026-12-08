@@ -38,9 +38,11 @@ such bugs hide.
 1. Create this repo on your account (**private is fine for testing**; flip to
    public for the authentic "any stranger" story in Demo A).
 2. **Settings → Actions → General → Workflow permissions → Read and write** —
-   this is still the default for every repository created before February 2023
-   and is what gives Demo A its impact. (Check which of your real repos still
-   have it.)
+   GitHub has defaulted new repos to read-only only since 2 February 2023,
+   and never retroactively: every repo — and every organisation — created
+   before that date still has "Read and write", and new repos inherit the
+   organisation's default. That is what gives Demo A its impact. (Check which
+   of your real repos and orgs still have it.)
 3. **Actions → Secrets and variables → Actions → New repository secret:**
    - Name: `THIS_WOULD_BE_YOUR_PYPI_API_TOKEN`
    - Value: `DEMO-NOT-A-REAL-TOKEN-decode-worked` (any obvious-fake string)
