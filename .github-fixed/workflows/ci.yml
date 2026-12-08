@@ -1,0 +1,44 @@
+name: CI & release (hardened)
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read        # least privilege, declared explicitly
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # FIX: pin every action to a full 40-char commit SHA (immutable), with a
+      # version comment. Let Dependabot bump these. Verify the SHA from the
+      # action's releases page before copying.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      # FIX: install from a hash-pinned lockfile. --require-hashes refuses any
+      # package whose hash isn't listed. Generate with: pip-compile --generate-hashes
+      - name: Install dependencies
+        run: pip install --require-hashes -r requirements.lock
+      - name: Smoke test
+        run: python -c "import numpy; print('import ok')"
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      # FIX: pin the publishing action to the exact commit you reviewed. The
+      # token is still handed to it, so pinning is what protects you here.
+      # Stronger still: PyPI Trusted Publishing (OIDC) — no token to hand over —
+      # with a GitHub Environment gated by required reviewers.
+      - name: Publish to PyPI
+        uses: YOUR_GH_USERNAME/totally-secure-action@<full-commit-sha> # v1.0.0
+        with:
+          pypi-token: ${{ secrets.THIS_WOULD_BE_YOUR_PYPI_API_TOKEN }}

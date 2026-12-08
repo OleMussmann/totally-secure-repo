@@ -1,0 +1,22 @@
+name: Issue triage
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-label new issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "Triaging new issue: ${{ github.event.issue.title }}"
+          if echo "${{ github.event.issue.title }}" | grep -qi "crash"; then
+            gh issue edit "${{ github.event.issue.number }}" --add-label "triage"
+          fi

@@ -1,0 +1,25 @@
+name: Issue triage (hardened)
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto-label new issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # FIX: untrusted input arrives as an environment variable, so bash
+          # treats it as a string value and never as code.
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "Triaging new issue: $TITLE"
+          if echo "$TITLE" | grep -qi "crash"; then
+            gh issue edit "${{ github.event.issue.number }}" --add-label "triage"
+          fi
