@@ -10,7 +10,14 @@ common, *vanilla* misconfigurations — nothing contrived:
   pipeline that trusts an action by its mutable `@v1` tag — plus an unpinned
   `pip install` as a *bonus* (shown, not exploited: same root cause).
 
-Hardened versions sit in `.github-fixed/workflows/` for your fix slides.
+Hardened versions live on the **`fixed` branch**: the same workflows under
+`.github/workflows/`, plus hash-pinned `requirements.txt` /
+`requirements-release.txt` and a `.github/dependabot.yml` that keeps the pins
+current. Diff the branches for the fix slides:
+
+```bash
+git diff main fixed -- .github/workflows
+```
 Step-by-step exploit walkthroughs are in [`EXPLOITS.md`](./EXPLOITS.md).
 
 > ⚠️ Vulnerable on purpose. Keep it on a repo you own, with the dummy secret
